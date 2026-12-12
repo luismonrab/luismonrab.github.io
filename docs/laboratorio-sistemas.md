@@ -37,6 +37,19 @@ timedatectl
 
 En Windows se consultó la fuente activa con `w32tm /query /source`.
 
+### Red Hat Enterprise Linux: sincronización NTP y SELinux
+
+Configuré `chronyd` en el servidor RHEL (`LIN02`) para que usara `ADMIN01` como fuente horaria interna, en lugar de consultar directamente los servidores NTP públicos.
+
+```bash
+chronyc -n sources -v
+chronyc tracking
+```
+
+La primera comprobación mostró `^*` junto a `ADMIN01`, lo que indica que era la fuente seleccionada. La segunda confirmó que `LIN02` estaba sincronizado en estrato 4.
+
+También revisé el estado de SELinux con `sestatus`. La salida confirmó que la política `targeted` estaba activa y que el modo `enforcing` se aplicaba tanto en ejecución como en la configuración persistente. No fue necesario modificar la política.
+
 ### TrueNAS, ZFS y SMB
 
 Se creó el pool `DATOS` con dos discos en espejo y se revisó su estado con `zpool status`. También se practicó el procedimiento de sustitución de un disco y el seguimiento del resilver, observando cómo cambia el estado del pool durante la recuperación. El estado de ZFS debe comprobarse en el momento de cada práctica; no se asume aquí que el pool esté siempre `ONLINE`.
