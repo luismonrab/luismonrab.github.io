@@ -2,12 +2,12 @@
 
 ## Objetivo
 
-Administrar los equipos del laboratorio desde el nodo Ubuntu de administración, usando inventarios y grupos para organizar los sistemas por función. Esta fase documenta el diseño inicial; la conexión y automatización de cada tipo de equipo se irán validando por separado.
+Administrar los equipos de la infraestructura desde el nodo Ubuntu de administración, usando inventarios y grupos para organizar los sistemas por función. Esta fase documenta el diseño inicial; la conexión y automatización de cada tipo de equipo se irán validando por separado.
 
 ## Estado actual
 
 - Se creó un inventario inicial llamado `inventory.ini` en el controlador Ubuntu.
-- Se revisó cómo añadir varios equipos y agruparlos, en lugar de mantener un inventario separado por cada máquina.
+- Se definió la organización de varios equipos por grupos funcionales dentro de un inventario centralizado.
 - Se corrigió el uso del inventario en la línea de comandos: Ansible necesita que la ruta se indique con `-i`.
 - La ejecución de tareas sobre todos los grupos todavía está en desarrollo; no se presenta como una automatización terminada.
 
@@ -53,6 +53,6 @@ Los grupos permiten ejecutar una tarea sobre un conjunto concreto y compartir va
 2. Preparar y probar el acceso SSH de los nodos Linux.
 3. Configurar y validar WinRM antes de administrar equipos Windows.
 4. Ejecutar comprobaciones de solo lectura y revisar la salida por cada grupo.
-5. Crear playbooks pequeños y probarlos en el laboratorio antes de ampliar su alcance.
+5. Crear playbooks pequeños y validarlos en un entorno controlado antes de ampliar su alcance.
 
 Las direcciones reales, usuarios, claves y contraseñas pertenecen al entorno privado. No se incluyen en este repositorio público; los secretos deben gestionarse fuera del inventario versionado.
