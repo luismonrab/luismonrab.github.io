@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="description" content="Documentación técnica del proyecto de automatización con Ansible de Luis Monrabal." />
+    <title>Automatización con Ansible | Luis Monrabal</title>
+    <link rel="stylesheet" href="../styles.css?v=docs-20261225" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html#inicio" aria-label="Luis Monrabal, inicio">LM<span>.</span></a>
+      <nav aria-label="Navegación principal">
+        <a href="../index.html#proyectos">Proyectos</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="nav-cta" href="https://github.com/luismonrab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main class="doc-main wrap">
+      <div class="doc-heading">
+        <a class="doc-back" href="../index.html#proyectos">← Volver a proyectos</a>
+        <p class="eyebrow">DOCUMENTACIÓN TÉCNICA · AUTOMATIZACIÓN</p>
+        <h1>Automatización con Ansible</h1>
+        <p class="intro">Organización del inventario y avance del controlador Ubuntu para administrar servidores Linux, Windows y almacenamiento desde un punto central.</p>
+        <div class="tags"><span>Ansible</span><span>Linux</span><span>Windows</span><span>Inventario</span></div>
+      </div>
+      <div class="doc-content">
+        <article class="doc-card">
+          <h2>Objetivo</h2>
+          <p>Administrar los equipos de la infraestructura desde el nodo Ubuntu de administración, usando inventarios y grupos para organizarlos por función. La conexión y automatización de cada tipo de equipo se valida por separado.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Estado actual</h2>
+          <ul>
+            <li>Se creó un inventario inicial llamado <code>inventory.ini</code> en el controlador Ubuntu.</li>
+            <li>Se organizó la lista de equipos por grupos funcionales dentro de un inventario centralizado.</li>
+            <li>Se corrigió el comando de Ansible para indicar el inventario con la opción <code>-i</code>.</li>
+            <li>La ejecución de tareas sobre todos los grupos sigue en desarrollo.</li>
+          </ul>
+          <p class="doc-note">El inventario agrupa hosts. La conexión y las tareas remotas se prueban por separado antes de considerarlas operativas.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Comandos de consulta</h2>
+          <p>Para mostrar los equipos definidos:</p>
+          <pre><code>ansible all -i inventory.ini --list-hosts</code></pre>
+          <p>Para comprobar la conectividad de un grupo Linux cuando los accesos estén preparados:</p>
+          <pre><code>ansible linux -i inventory.ini -m ping</code></pre>
+          <p>El módulo <code>ping</code> comprueba que Ansible pueda ejecutar una operación en el nodo remoto. No es una prueba ICMP de red.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Organización del inventario</h2>
+          <p>Un inventario puede agrupar los equipos, por ejemplo, en Linux, Windows y almacenamiento. Estos alias son ilustrativos y se deben adaptar a los nombres configurados en el inventario local.</p>
+          <pre><code>[linux]
+linux01
+admin01
+
+[windows]
+dc01
+fs01
+client01
+
+[storage]
+nas01</code></pre>
+          <p>Los grupos permiten ejecutar tareas sobre conjuntos concretos y compartir variables. La pertenencia a un grupo no configura por sí sola el método de conexión: Linux suele administrarse por SSH; Windows requiere WinRM y TrueNAS puede necesitar un método específico según la tarea.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Siguientes pasos</h2>
+          <ol>
+            <li>Revisar el inventario local y confirmar que Ansible resuelve los grupos previstos.</li>
+            <li>Preparar y probar el acceso SSH de los nodos Linux.</li>
+            <li>Configurar y validar WinRM antes de administrar equipos Windows.</li>
+            <li>Ejecutar comprobaciones de solo lectura y revisar la respuesta de cada grupo.</li>
+            <li>Crear playbooks pequeños y validarlos en un entorno controlado.</li>
+          </ol>
+          <p class="doc-note">Las direcciones reales, usuarios, claves y contraseñas pertenecen al entorno privado. Los secretos deben gestionarse fuera del inventario versionado.</p>
+        </article>
+        <div class="doc-footer-actions">
+          <a class="button secondary" href="../index.html#proyectos">← Volver al portfolio</a>
+          <a class="button secondary" href="https://github.com/luismonrab/luismonrab.github.io/blob/main/docs/ansible.md" target="_blank" rel="noreferrer">Ver archivo fuente en GitHub ↗</a>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap footer"><a class="brand" href="../index.html#inicio">LM<span>.</span></a><p>Hecho por Luis Monrabal · <span id="year">2026</span></p><a href="https://github.com/luismonrab" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+  </body>
+</html>
