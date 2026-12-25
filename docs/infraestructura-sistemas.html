@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101827" />
+    <meta name="description" content="Documentación técnica de la infraestructura Windows, Linux y TrueNAS de Luis Monrabal." />
+    <title>Infraestructura Windows, Linux y TrueNAS | Luis Monrabal</title>
+    <link rel="stylesheet" href="../styles.css?v=docs-20261225" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html#inicio" aria-label="Luis Monrabal, inicio">LM<span>.</span></a>
+      <nav aria-label="Navegación principal">
+        <a href="../index.html#proyectos">Proyectos</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="nav-cta" href="https://github.com/luismonrab" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main class="doc-main wrap">
+      <div class="doc-heading">
+        <a class="doc-back" href="../index.html#proyectos">← Volver a proyectos</a>
+        <p class="eyebrow">DOCUMENTACIÓN TÉCNICA · INFRAESTRUCTURA</p>
+        <h1>Windows, Linux y TrueNAS</h1>
+        <p class="intro">Arquitectura, integración de servicios y comprobaciones operativas de una infraestructura con Active Directory, Ubuntu Server y almacenamiento ZFS.</p>
+        <div class="tags"><span>Windows Server</span><span>Ubuntu</span><span>TrueNAS</span><span>Active Directory</span><span>SMB</span><span>ZFS</span></div>
+      </div>
+      <div class="doc-content">
+        <article class="doc-card">
+          <h2>Entorno</h2>
+          <div class="doc-table-wrap"><table class="doc-table">
+            <thead><tr><th>Sistema</th><th>Función</th></tr></thead>
+            <tbody>
+              <tr><td>Windows Server (DC)</td><td>Dominio Active Directory, resolución de nombres y referencia horaria de la red.</td></tr>
+              <tr><td>Windows Server (FS)</td><td>Servidor de archivos integrado con el dominio.</td></tr>
+              <tr><td>Windows 10</td><td>Cliente unido al dominio para las pruebas de acceso.</td></tr>
+              <tr><td>Ubuntu (LIN01)</td><td>Servidor Linux miembro del dominio mediante Kerberos y SSSD.</td></tr>
+              <tr><td>Ubuntu (ADMIN01)</td><td>Equipo de administración y referencia NTP para TrueNAS.</td></tr>
+              <tr><td>TrueNAS (NAS01)</td><td>Almacenamiento ZFS en espejo y recurso SMB integrado con Active Directory.</td></tr>
+            </tbody>
+          </table></div>
+          <p>Los equipos se conectan a una red privada. Los nombres de host y los detalles de red pueden adaptarse a cada despliegue. Esta documentación no publica credenciales ni datos de acceso.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Dominio y acceso desde Linux</h2>
+          <p>Ubuntu se incorporó al dominio de Active Directory con Kerberos y SSSD. Se utilizaron <code>realmd</code> y <code>adcli</code> para descubrir y unir el sistema. La configuración se revisó con <code>realm list</code> y se validó el inicio de sesión con una cuenta del dominio.</p>
+          <pre><code>realm list
+id usuario@lab.test</code></pre>
+          <p>La autenticación de dominio depende de que DNS y la hora estén configurados correctamente.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Sincronización horaria</h2>
+          <p>Se configuró una cadena NTP para mantener una hora coherente, necesaria para Kerberos y la autenticación del dominio. Windows Server utiliza su fuente horaria configurada, Ubuntu se sincroniza con su fuente NTP y TrueNAS consulta el servicio de ADMIN01.</p>
+          <h3>Comprobaciones en Linux</h3>
+          <pre><code>chronyc sources
+chronyc tracking
+timedatectl</code></pre>
+          <p>En Windows se consultó la fuente activa con <code>w32tm /query /source</code>.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Red Hat Enterprise Linux, NTP y SELinux</h2>
+          <p>En RHEL (LIN02) se configuró <code>chronyd</code> para usar ADMIN01 como fuente horaria interna. <code>chronyc -n sources -v</code> mostró ADMIN01 como fuente seleccionada y <code>chronyc tracking</code> confirmó la sincronización en estrato 4.</p>
+          <pre><code>chronyc -n sources -v
+chronyc tracking
+sestatus</code></pre>
+          <p>También se revisó SELinux. La política <code>targeted</code> estaba activa en modo <code>enforcing</code>, tanto en ejecución como en la configuración persistente. No fue necesario modificarla.</p>
+        </article>
+        <article class="doc-card">
+          <h2>TrueNAS, ZFS y SMB</h2>
+          <p>Se creó el pool <code>DATOS</code> con dos discos en espejo y se verificó con <code>zpool status</code>. Se practicó el procedimiento de sustitución de un disco y el seguimiento del resilver, observando los estados del pool durante la recuperación. El estado debe comprobarse durante cada intervención y no se da por hecho que permanezca siempre <code>ONLINE</code>.</p>
+          <p>TrueNAS se integró con Active Directory y se preparó un recurso SMB para pruebas de acceso y copia desde Windows y Linux. Se revisaron los permisos necesarios para cada cliente.</p>
+          <h3>Validaciones</h3>
+          <ul>
+            <li>Acceso al recurso compartido desde Windows y Ubuntu.</li>
+            <li>Pruebas de escritura y copia de archivos.</li>
+            <li>Comportamiento de permisos al conservar atributos durante la copia.</li>
+            <li>Montaje persistente en Linux y comprobación después de reiniciar.</li>
+            <li>Seguimiento del resilver y revisión del estado final del pool.</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h2>Comandos de consulta</h2>
+          <pre><code>realm list
+chronyc sources
+chronyc tracking
+zpool status DATOS</code></pre>
+          <p>En Windows:</p>
+          <pre><code>w32tm /query /source</code></pre>
+          <p class="doc-note">Los resultados dependen del estado actual de las máquinas y del pool. Antes de cerrar una sustitución o una restauración, hay que comprobar las tareas de resilver y el estado de ZFS.</p>
+        </article>
+        <article class="doc-card">
+          <h2>Criterios operativos</h2>
+          <ul>
+            <li>DNS y hora son dependencias fundamentales para unir equipos Linux a Active Directory.</li>
+            <li>La pertenencia al dominio no sustituye la configuración de permisos SMB.</li>
+            <li>Hay que validar los permisos y las opciones de copia desde ambos extremos.</li>
+            <li>Un pool degradado durante la sustitución requiere seguimiento hasta completar la reconstrucción.</li>
+            <li>El montaje persistente debe probarse tras reiniciar.</li>
+          </ul>
+        </article>
+        <div class="doc-footer-actions">
+          <a class="button secondary" href="../index.html#proyectos">← Volver al portfolio</a>
+          <a class="button secondary" href="https://github.com/luismonrab/luismonrab.github.io/blob/main/docs/infraestructura-sistemas.md" target="_blank" rel="noreferrer">Ver archivo fuente en GitHub ↗</a>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap footer"><a class="brand" href="../index.html#inicio">LM<span>.</span></a><p>Hecho por Luis Monrabal · <span id="year">2026</span></p><a href="https://github.com/luismonrab" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+  </body>
+</html>
